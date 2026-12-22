@@ -158,7 +158,7 @@ abstract class Arrays
     {
         $td_width = '';
         if ($distributeColumnsUniformly) {
-            $td_width = (100 / sizeof($array[0]));
+            $td_width = (100 / count($array[0]));
         }
         $tag = 'td';
         if ($isHeader) {
@@ -171,10 +171,10 @@ abstract class Arrays
                 if ($distributeColumnsUniformly && mb_strpos($cellFormat, 'width') === false) {
                     $html .= ' width="' . $td_width . '%" ';
                 }
-                $html .= ">$element</td>";
+                $html .= ">$element</$tag>";
             }
         } else {
-            $html .= "<$tag $cellFormat>$array</td>";
+            $html .= "<$tag $cellFormat>$array</$tag>";
         }
         $html .= '</tr>';
 
@@ -247,7 +247,7 @@ abstract class Arrays
                 $count++;
             } else {
                 if ($recursive) {
-                    $count += self::count($element, true, true);
+                    $count += self::count($element, true, $includeArrays);
                 }
                 if ($includeArrays) {
                     $count++;
@@ -267,11 +267,11 @@ abstract class Arrays
     static public function stringToArray($string, $separator=';', $allowduplicates=false) //array_stringToArray
     {
         $array = array();
-        $tok = strtok($string,$separator);
-        while ($tok) {
+        $tok = strtok($string, $separator);
+        while ($tok !== false) {
             if ($allowduplicates) {
                 $array[] = $tok;
-            } elseif (!in_array($tok,$array)) {
+            } elseif (!in_array($tok, $array)) {
                 $array[] = $tok;
             }
             $tok = strtok($separator);

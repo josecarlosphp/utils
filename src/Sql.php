@@ -43,7 +43,7 @@ abstract class Sql
             $sep = ', ';
         }
 
-        return $query . self::data2onDuplicate($data, $onDuplicateKeyUpdate) . ';';
+        return $query . ' ' . self::data2onDuplicate($data, $onDuplicateKeyUpdate) . ';';
     }
 
     static protected function data2keys($data)

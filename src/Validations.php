@@ -135,7 +135,7 @@ abstract class Validations
      */
     static public function validateMobile($var, $allowblank=false, $extraallowedchars='') //validateMobile
     {
-        return self::validatePhone($var, $allowblank, $extraallowedchars, '6');
+        return self::validatePhone($var, $allowblank, $extraallowedchars, ['6', '7']);
     }
     /**
      * Valida un NIF o tarjeta de residencia
@@ -175,7 +175,7 @@ abstract class Validations
             $num = substr($dni, 0, 8);
             $letra = substr($dni, 8, 1);
 
-            if (is_numeric($num) && in_array($letra, $arr_letras)) {
+            if (ctype_digit($num) && in_array($letra, $arr_letras)) {
                 $numcalc = $num % 23;
 
                 return $letra == $arr_letras[$numcalc];

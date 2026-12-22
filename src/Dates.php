@@ -59,7 +59,7 @@ abstract class Dates
 
     static public function defaultLang($lang = null)
     {
-        if (!is_null($lang) && in_array($lang, self::$langs)) {
+        if (!is_null($lang) && isset(self::$langs[$lang])) {
             self::$defaultLang = $lang;
         }
 
@@ -68,7 +68,7 @@ abstract class Dates
 
     static public function l($q, $lang = null)
     {
-        if (is_null($lang) || !in_array($lang, self::$langs)) {
+        if (is_null($lang) || !isset(self::$langs[$lang])) {
             $lang = self::$defaultLang;
         }
 
@@ -85,7 +85,8 @@ abstract class Dates
      * @return int
      */
     static public function calculateAge($day, $month, $year, $timestamp = null) //calcularEdad
-    {
+    {     
+        $timestamp = $timestamp ?? time();
         $age = date('Y', $timestamp) - $year - 1; //-1 porque no sé si ha cumplido años ya este año
         if ($age >= 0)  {
             $difMeses = date('n', $timestamp) - $month;
@@ -143,7 +144,7 @@ abstract class Dates
                 break;
         }
 
-        if (strlen($date > 10)) {
+        if (mb_strlen($date) > 10) {
             $hora = intval(substr($date, 11, 2));
             $minuto = intval(substr($date, 14, 2));
             $segundo = intval(substr($date, 17, 2));
@@ -274,8 +275,8 @@ abstract class Dates
         while ($days > 0) {
             $ok = true;
             if ($workonly) {
-                $day = date('w', $time);
-                if ($day < 1 || $day > 5) {
+                $dayW = date('w', $time);
+                if ($dayW < 1 || $dayW > 5) {
                     $ok = false;
                 }
             }
@@ -307,8 +308,8 @@ abstract class Dates
         while ($days < 0) {
             $ok = true;
             if ($workonly) {
-                $day = date('w', $time);
-                if ($day < 1 || $day > 5) {
+                $dayW = date('w', $time);
+                if ($dayW < 1 || $dayW > 5) {
                     $ok = false;
                 }
             }

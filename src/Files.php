@@ -27,43 +27,43 @@ abstract class Files
 {
     /**
      * @return mixed
-     * @param $file string
-     * @param $evalonerror string
-     * @desc If given file exists, includes it, if not, evals given code string ("false" by default).
+     * @param string $file
+     * @param mixed $onError Optional value or callable executed when the file does not exist.
+     * @desc If given file exists, includes it, if not, returns $onError (or invokes it if callable).
      */
-    static public function include_ifExists($file, $evalonerror='false') //include_ifexists
+    static public function include_ifExists($file, $onError=false) //include_ifexists
     {
-        return file_exists($file) ? include($file) : eval('return ' . $evalonerror . ';');
+        return is_file($file) ? include($file) : (is_callable($onError) ? $onError() : $onError);
     }
     /**
      * @return mixed
-     * @param $file string
-     * @param $evalonerror string
-     * @desc If given file exists, includes_once it, if not, evals given code string ("false" by default).
+     * @param string $file
+     * @param mixed $onError Optional value or callable executed when the file does not exist.
+     * @desc If given file exists, includes_once it, if not, returns $onError (or invokes it if callable).
      */
-    static public function include_once_ifExists($file, $evalonerror='false') //include_once_ifexists
+    static public function include_once_ifExists($file, $onError=false) //include_once_ifexists
     {
-        return file_exists($file) ? include_once($file) : eval('return ' . $evalonerror . ';');
+        return is_file($file) ? include_once($file) : (is_callable($onError) ? $onError() : $onError);
     }
     /**
      * @return mixed
-     * @param $file string
-     * @param $evalonerror string
-     * @desc If given file exists, requires it, if not, evals given code string ("false" by default).
+     * @param string $file
+     * @param mixed $onError Optional value or callable executed when the file does not exist.
+     * @desc If given file exists, requires it, if not, returns $onError (or invokes it if callable).
      */
-    static public function require_ifExists($file, $evalonerror='false') //require_ifexists
+    static public function require_ifExists($file, $onError=false) //require_ifexists
     {
-        return file_exists($file) ? require($file) : eval('return ' . $evalonerror . ';');
+        return is_file($file) ? require($file) : (is_callable($onError) ? $onError() : $onError);
     }
     /**
      * @return mixed
-     * @param $file string
-     * @param $evalonerror string
-     * @desc If given file exists, requires_once it, if not, evals given code string ("false" by default).
+     * @param string $file
+     * @param mixed $onError Optional value or callable executed when the file does not exist.
+     * @desc If given file exists, requires_once it, if not, returns $onError (or invokes it if callable).
      */
-    static public function require_once_ifExists($file, $evalonerror='false') //require_once_ifexists
+    static public function require_once_ifExists($file, $onError=false) //require_once_ifexists
     {
-        return file_exists($file) ? require_once($file) : eval('return ' . $evalonerror . ';');
+        return is_file($file) ? require_once($file) : (is_callable($onError) ? $onError() : $onError);
     }
     /**
      * @return array
@@ -106,7 +106,7 @@ abstract class Files
     static public function getSubDirs($dir) //getSubDirs
     {
         $len = mb_strlen($dir);
-        $dirs = getDirs($dir, true, true);
+        $dirs = self::getDirs($dir, true, true);
         sort($dirs);
         for ($c=0,$size=sizeof($dirs); $c<$size; $c++) {
             $dirs[$c] = mb_substr($dirs[$c], $len);
@@ -467,7 +467,7 @@ abstract class Files
                     }
                 } elseif ($recursive && $file != '.' && $file != '..' && is_dir($file)) {
                     $z = 0;
-                    $ok &= self::deleteFiles($dir, $z, $exts, $mask, true);
+                    $ok &= self::deleteFiles($file, $z, $exts, $mask, true, $antiguedad, $excluidos);
                     $c += $z;
                 }
             }
@@ -531,20 +531,23 @@ abstract class Files
 
     static public function isParentDir($dir, $son) //isParentDir
     {
-        $ok = false;
-        $cwd = getcwd();
-        if (chdir($dir)) {
-            $dir = getcwd(); //Para que sea ruta absoluta
-            chdir($cwd);
-
-            if ($son && is_dir($aux = (is_file($son) ? dirname($son) : $son)) && chdir($aux)) {
-                if (mb_substr(getcwd(), 0, mb_strlen($dir)) == $dir) {
-                    $ok = true;
-                }
-                chdir($cwd);
-            }
+        if (!$dir || !$son || !is_dir($dir)) {
+            return false;
         }
 
-        return $ok;
+        $dirReal = realpath($dir);
+        $sonReal = realpath($son);
+
+        if ($dirReal === false || $sonReal === false) {
+            return false;
+        }
+
+        if ($sonReal === $dirReal) {
+            return true;
+        }
+
+        $prefix = rtrim($dirReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
+        return strpos($sonReal, $prefix) === 0;
     }
 }

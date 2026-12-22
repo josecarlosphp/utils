@@ -210,7 +210,7 @@ abstract class Internet
             }
         }
 
-        return $htmlentities ? htmlentities(str_replace(' ', '20%', $url), $flags, $encoding) : str_replace(' ', '20%', $url);
+        return $htmlentities ? htmlentities(str_replace(' ', '20%', $url), $flags, $encoding) : str_replace(' ', '%20', $url);
     }
     /**
      * @param string $name
@@ -218,19 +218,36 @@ abstract class Internet
      */
     static public function downloadVirtualFile($name, $content) //downloadVirtualFile
     {
+        if (headers_sent()) {
+            die('Ya ha sido enviada otra informaci&oacute;n al navegador, no se puede descargar el archivo.');
+        }
+
+        $name = preg_replace('/[\x00-\x1F\x7F]+/', '', (string)$name);
+        $name = basename(str_replace('\\', '/', $name));
+        $name = str_replace(array('"', '\\'), '', $name);
+        if ($name === '' || $name === '.' || $name === '..') {
+            $name = 'download';
+        }
+
         if (isset($_SERVER['HTTP_USER_AGENT']) && mb_strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE') !== false) {
             header('Content-Type: application/force-download');
         } else {
             header('Content-Type: application/octet-stream');
         }
 
-        if (headers_sent()) {
-            die('Ya ha sido enviada otra informaci&oacute;n al navegador, no se puede descargar el archivo.');
+        header('Content-Length: ' . strlen($content));
+
+        if (preg_match('/[^\x20-\x7E]/', $name)) {
+            $asciiName = preg_replace('/[^\x20-\x7E]/u', '_', $name);
+            if ($asciiName === null) {
+                $asciiName = preg_replace('/[^\x20-\x7E]/', '_', $name);
+            }
+            header('Content-Disposition: attachment; filename="' . $asciiName . '"; filename*=UTF-8\'\'' . rawurlencode($name));
         } else {
-            header('Content-Length: ' . mb_strlen($content));
-            header('Content-disposition: attachment; filename=' . $name);
-            die($content);
+            header('Content-Disposition: attachment; filename="' . $name . '"');
         }
+
+        die($content);
     }
     /**
      * @return bool
@@ -328,7 +345,7 @@ abstract class Internet
         //No estoy haciendo todavía strtolower
         $patrones[] = array(array('Á','À','Ä','Â'), 'A');
         $patrones[] = array(array('É','È','Ë','Ê'), 'E');
-        $patrones[] = array(array('Í','È','Ï','Î'), 'I');
+        $patrones[] = array(array('Í','Ì','Ï','Î'), 'I');
         $patrones[] = array(array('Ó','Ò','Ö','Ô'), 'O');
         $patrones[] = array(array('Ú','Ù','Ü','Û'), 'U');
         $patrones[] = array('Ñ', 'N');
