@@ -483,4 +483,12 @@ abstract class Dates
 
         return false;
     }
+
+    static public function isValid($val, $format = 'Y-m-d H:i:s')
+    {
+        $tz = new \DateTimeZone(date_default_timezone_get());
+        $dt = \DateTimeImmutable::createFromFormat($format, $val, $tz);
+
+        return $dt !== false && $dt->format($format) === $val;
+    }
 }
